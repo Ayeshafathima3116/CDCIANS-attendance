@@ -1,0 +1,55 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  rollNumber String  @unique
+  email     String?  @unique
+  password  String
+  role      String   @default("STUDENT") // STUDENT or ADMIN
+  phone     String?
+  branch    String?
+  year      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  attendanceRecords AttendanceRecord[]
+  generatedQRCodes  QRCode[]
+}
+
+model AttendanceRecord {
+  id          String   @id @default(cuid())
+  userId      String
+  date        String   // YYYY-MM-DD format for easy querying
+  checkInTime DateTime @default(now())
+  qrCodeId    String?
+  status      String   @default("PRESENT") // PRESENT or ABSENT
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  qrCode QRCode? @relation(fields: [qrCodeId], references: [id])
+
+  @@unique([userId, date]) // One attendance record per user per day
+}
+
+model QRCode {
+  id          String   @id @default(cuid())
+  code        String   @unique // Random unique token
+  date        String   // YYYY-MM-DD
+  expiresAt   DateTime
+  generatedBy String
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  generator         User               @relation(fields: [generatedBy], references: [id])
+  attendanceRecords AttendanceRecord[]
+}
