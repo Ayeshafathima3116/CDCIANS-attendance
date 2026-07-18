@@ -154,7 +154,7 @@ export async function POST(request) {
           qrCodeId: qrRecord.id,
         },
       });
-      message = 'Check-in successful! 🎉 Welcome to today\\'s session!';
+      message = 'Check-in successful! 🎉 Welcome to today\'s session!';
     }
 
     // Calculate current streak

@@ -104,6 +104,18 @@ export default function AdminDashboard() {
           <div className="grid-2">
             <div className="glass-card flex-center gap-2" style={{ justifyContent: 'space-between', padding: '2rem' }}>
               <div>
+                <h4 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '0.25rem' }}>⏱️ Daily Logs</h4>
+                <p className="text-secondary" style={{ fontSize: '0.85rem' }}>
+                  Track individual Check-in, Check-out, and duration.
+                </p>
+              </div>
+              <Link href="/dashboard/admin/logs" className="btn btn-primary btn-lg">
+                View Logs
+              </Link>
+            </div>
+
+            <div className="glass-card flex-center gap-2" style={{ justifyContent: 'space-between', padding: '2rem' }}>
+              <div>
                 <h4 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '0.25rem' }}>📱 Daily QR Code</h4>
                 <p className="text-secondary" style={{ fontSize: '0.85rem' }}>
                   {data.hasActiveQR ? 'QR Code is currently active!' : 'Generate today\'s QR code for students to scan.'}
