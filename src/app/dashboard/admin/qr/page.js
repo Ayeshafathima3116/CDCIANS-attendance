@@ -19,6 +19,8 @@ export default function AdminQRPage() {
   const [latitude, setLatitude] = useState('');
   const [longitude, setLongitude] = useState('');
   const [radius, setRadius] = useState('50');
+  const [startTime, setStartTime] = useState('09:00');
+  const [endTime, setEndTime] = useState('17:00');
 
   const checkQRStatus = async () => {
     try {
@@ -30,6 +32,8 @@ export default function AdminQRPage() {
         setLatitude(data.collegeConfig.latitude.toString());
         setLongitude(data.collegeConfig.longitude.toString());
         setRadius(data.collegeConfig.radius.toString());
+        setStartTime(data.collegeConfig.startTime || '09:00');
+        setEndTime(data.collegeConfig.endTime || '17:00');
       }
     } catch (err) {
       setError(err.message);
@@ -103,6 +107,8 @@ export default function AdminQRPage() {
           latitude: parseFloat(latitude),
           longitude: parseFloat(longitude),
           radius: parseInt(radius, 10),
+          startTime,
+          endTime,
         }),
       });
 
@@ -247,9 +253,9 @@ export default function AdminQRPage() {
           {/* Location Settings Form */}
           <div className="glass-card-static" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
             <div>
-              <h3 className="section-title mb-2">📍 College Geofence Coordinates</h3>
+              <h3 className="section-title mb-2">📍 College Geofence & Time Settings</h3>
               <p className="text-secondary mb-3" style={{ fontSize: '0.8rem' }}>
-                Define the physical center coordinates of your classroom. Students must be within this radius to mark attendance.
+                Define the physical center coordinates and the daily allowed time window for marking attendance.
               </p>
 
               <form onSubmit={handleSaveConfig}>
@@ -307,13 +313,38 @@ export default function AdminQRPage() {
                       id="radius"
                       type="range"
                       min="10"
-                      max="200"
+                      max="1000"
                       step="5"
                       style={{ flex: 1, accentColor: 'var(--accent-cyan)' }}
                       value={radius}
                       onChange={(e) => setRadius(e.target.value)}
                     />
                     <span style={{ fontWeight: 800, width: '50px', textAlign: 'right' }}>{radius}m</span>
+                  </div>
+                </div>
+
+                <div className="form-row">
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="startTime">Start Time</label>
+                    <input
+                      id="startTime"
+                      type="time"
+                      className="form-input"
+                      value={startTime}
+                      onChange={(e) => setStartTime(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="endTime">End Time</label>
+                    <input
+                      id="endTime"
+                      type="time"
+                      className="form-input"
+                      value={endTime}
+                      onChange={(e) => setEndTime(e.target.value)}
+                      required
+                    />
                   </div>
                 </div>
 

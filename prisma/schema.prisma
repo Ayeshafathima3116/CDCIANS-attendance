@@ -53,3 +53,12 @@ model QRCode {
   generator         User               @relation(fields: [generatedBy], references: [id])
   attendanceRecords AttendanceRecord[]
 }
+
+model SystemSettings {
+  id        String @id @default("default")
+  latitude  Float
+  longitude Float
+  radius    Int
+  startTime String @default("09:00")
+  endTime   String @default("17:00")
+}

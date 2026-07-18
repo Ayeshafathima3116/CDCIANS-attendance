@@ -59,8 +59,27 @@ export async function POST(request) {
       );
     }
 
-    // 3. Distance Check
-    const config = getCollegeConfig();
+    // 3. Time Window Check (India Standard Time)
+    const config = await getCollegeConfig();
+    
+    const now = new Date();
+    // Get current time in IST
+    const istTimeStr = now.toLocaleTimeString('en-US', { timeZone: 'Asia/Kolkata', hour12: false, hour: '2-digit', minute: '2-digit' });
+    const [currentHour, currentMinute] = istTimeStr.split(':');
+    const currentHHMM = `${currentHour}:${currentMinute}`;
+    
+    const [startHour, startMinute] = config.startTime.split(':');
+    const [endHour, endMinute] = config.endTime.split(':');
+    
+    // Simple lexicographical comparison works for HH:MM format
+    if (currentHHMM < config.startTime || currentHHMM > config.endTime) {
+      return NextResponse.json(
+        { error: `Attendance is currently closed. Allowed time: ${config.startTime} to ${config.endTime}. Current time: ${currentHHMM}` },
+        { status: 403 }
+      );
+    }
+
+    // 4. Distance Check
     const distance = getDistanceMeters(
       parseFloat(studentLat),
       parseFloat(studentLng),

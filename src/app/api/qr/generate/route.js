@@ -34,7 +34,7 @@ export async function GET(request) {
       where: { role: 'STUDENT' },
     });
 
-    const collegeConfig = getCollegeConfig();
+    const collegeConfig = await getCollegeConfig();
 
     // Generate static QR code image
     const qrPayload = JSON.stringify({
@@ -79,13 +79,13 @@ export async function POST(request) {
     }
 
     const body = await request.json();
-    const { latitude, longitude, radius } = body;
+    const { latitude, longitude, radius, startTime, endTime } = body;
 
     if (!latitude || !longitude || !radius) {
       return NextResponse.json({ error: 'Latitude, longitude, and radius are required' }, { status: 400 });
     }
 
-    const success = saveCollegeConfig({ latitude, longitude, radius });
+    const success = await saveCollegeConfig({ latitude, longitude, radius, startTime, endTime });
 
     if (!success) {
       return NextResponse.json({ error: 'Failed to save configuration' }, { status: 500 });
@@ -94,7 +94,7 @@ export async function POST(request) {
     return NextResponse.json({
       success: true,
       message: 'College location settings updated successfully!',
-      collegeConfig: { latitude, longitude, radius },
+      collegeConfig: { latitude, longitude, radius, startTime, endTime },
     });
   } catch (error) {
     console.error('Location update error:', error);
