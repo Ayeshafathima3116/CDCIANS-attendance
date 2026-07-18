@@ -21,6 +21,7 @@ export default function ScanPage() {
   const [gpsLoading, setGpsLoading] = useState(true);
 
   const scannerRef = useRef(null);
+  const isProcessing = useRef(false);
 
   // Step 1: Check authentication
   useEffect(() => {
@@ -72,8 +73,9 @@ export default function ScanPage() {
     if (status !== 'authenticated' || gpsLoading || gpsError || !gpsLatitude) return;
 
     const qrCodeSuccessCallback = async (decodedText) => {
-      // Avoid double scan processing
-      if (loading || successMsg || error) return;
+      // Avoid double scan processing using ref instead of state to prevent re-renders
+      if (isProcessing.current) return;
+      isProcessing.current = true;
       
       setLoading(true);
       setError(null);
@@ -93,6 +95,7 @@ export default function ScanPage() {
 
         if (!response.ok) {
           setError(data.error || 'Verification failed');
+          isProcessing.current = false;
         } else {
           setSuccessMsg(data.message || 'Attendance marked successfully! 🎉');
           setScanResult(data);
@@ -111,33 +114,39 @@ export default function ScanPage() {
         }
       } catch (err) {
         setError('Network error, please try again.');
+        isProcessing.current = false;
       } finally {
         setLoading(false);
       }
     };
 
-    const scanner = new Html5QrcodeScanner(
-      'reader',
-      {
-        fps: 10,
-        qrbox: { width: 250, height: 250 },
-        aspectRatio: 1.0,
-      },
-      false
-    );
+    // Only initialize scanner if it doesn't exist to prevent strict mode crashes
+    if (!scannerRef.current) {
+      const scanner = new Html5QrcodeScanner(
+        'reader',
+        {
+          fps: 10,
+          qrbox: { width: 250, height: 250 },
+          aspectRatio: 1.0,
+        },
+        false
+      );
 
-    scanner.render(qrCodeSuccessCallback, (errorMessage) => {
-      // Ignore routine scan errors
-    });
+      scanner.render(qrCodeSuccessCallback, (errorMessage) => {
+        // Ignore routine scan errors
+      });
 
-    scannerRef.current = scanner;
+      scannerRef.current = scanner;
+    }
 
+    // Cleanup function
     return () => {
       if (scannerRef.current) {
         scannerRef.current.clear().catch((err) => console.error('Failed to clear scanner', err));
+        scannerRef.current = null;
       }
     };
-  }, [status, gpsLoading, gpsError, gpsLatitude, gpsLongitude, loading, successMsg, error]);
+  }, [status, gpsLoading, gpsError, gpsLatitude, gpsLongitude]);
 
   if (status === 'loading') {
     return (
@@ -149,6 +158,7 @@ export default function ScanPage() {
   }
 
   const resetScanner = () => {
+    isProcessing.current = false;
     setSuccessMsg(null);
     setError(null);
     setScanResult(null);
