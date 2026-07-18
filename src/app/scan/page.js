@@ -3,7 +3,7 @@
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, useRef } from 'react';
-import { Html5QrcodeScanner } from 'html5-qrcode';
+import { Scanner } from '@yudiel/react-qr-scanner';
 import Sidebar from '@/components/Sidebar';
 
 export default function ScanPage() {
@@ -20,7 +20,6 @@ export default function ScanPage() {
   const [gpsError, setGpsError] = useState(null);
   const [gpsLoading, setGpsLoading] = useState(true);
 
-  const scannerRef = useRef(null);
   const isProcessing = useRef(false);
 
   // Step 1: Check authentication
@@ -68,85 +67,56 @@ export default function ScanPage() {
     }
   }, [status]);
 
-  // Step 3: Initialize camera scanner once coordinates are available
-  useEffect(() => {
-    if (status !== 'authenticated' || gpsLoading || gpsError || !gpsLatitude) return;
+  const handleScan = async (detectedCodes) => {
+    if (!detectedCodes || detectedCodes.length === 0) return;
+    
+    const decodedText = detectedCodes[0].rawValue;
+    
+    if (isProcessing.current) return;
+    isProcessing.current = true;
+    
+    setLoading(true);
+    setError(null);
 
-    const qrCodeSuccessCallback = async (decodedText) => {
-      // Avoid double scan processing using ref instead of state to prevent re-renders
-      if (isProcessing.current) return;
-      isProcessing.current = true;
-      
-      setLoading(true);
-      setError(null);
-
-      try {
-        const response = await fetch('/api/qr/verify', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            qrData: decodedText,
-            latitude: gpsLatitude,
-            longitude: gpsLongitude,
-          }),
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          setError(data.error || 'Verification failed');
-          isProcessing.current = false;
-        } else {
-          setSuccessMsg(data.message || 'Attendance marked successfully! 🎉');
-          setScanResult(data);
-          // Play success beep
-          try {
-            const context = new (window.AudioContext || window.webkitAudioContext)();
-            const osc = context.createOscillator();
-            const gain = context.createGain();
-            osc.connect(gain);
-            gain.connect(context.destination);
-            osc.frequency.setValueAtTime(880, context.currentTime); // A5 note
-            gain.gain.setValueAtTime(0.1, context.currentTime);
-            osc.start();
-            osc.stop(context.currentTime + 0.15);
-          } catch {}
-        }
-      } catch (err) {
-        setError('Network error, please try again.');
-        isProcessing.current = false;
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    // Only initialize scanner if it doesn't exist to prevent strict mode crashes
-    if (!scannerRef.current) {
-      const scanner = new Html5QrcodeScanner(
-        'reader',
-        {
-          fps: 10,
-          qrbox: { width: 250, height: 250 },
-          aspectRatio: 1.0,
-        },
-        false
-      );
-
-      scanner.render(qrCodeSuccessCallback, (errorMessage) => {
-        // Ignore routine scan errors
+    try {
+      const response = await fetch('/api/qr/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          qrData: decodedText,
+          latitude: gpsLatitude,
+          longitude: gpsLongitude,
+        }),
       });
 
-      scannerRef.current = scanner;
-    }
+      const data = await response.json();
 
-    // Cleanup function
-    return () => {
-      if (scannerRef.current) {
-        scannerRef.current.clear().catch((err) => console.error('Failed to clear scanner', err));
-        scannerRef.current = null;
+      if (!response.ok) {
+        setError(data.error || 'Verification failed');
+        isProcessing.current = false;
+      } else {
+        setSuccessMsg(data.message || 'Attendance marked successfully! 🎉');
+        setScanResult(data);
+        // Play success beep
+        try {
+          const context = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = context.createOscillator();
+          const gain = context.createGain();
+          osc.connect(gain);
+          gain.connect(context.destination);
+          osc.frequency.setValueAtTime(880, context.currentTime); // A5 note
+          gain.gain.setValueAtTime(0.1, context.currentTime);
+          osc.start();
+          osc.stop(context.currentTime + 0.15);
+        } catch {}
       }
-    };
-  }, [status, gpsLoading, gpsError, gpsLatitude, gpsLongitude]);
+    } catch (err) {
+      setError('Network error, please try again.');
+      isProcessing.current = false;
+    } finally {
+      setLoading(false);
+    }
+  };
 
   if (status === 'loading') {
     return (
@@ -225,7 +195,13 @@ export default function ScanPage() {
                     📡 GPS Lock: Ready ({gpsLatitude.toFixed(4)}, {gpsLongitude.toFixed(4)})
                   </span>
                 </p>
-                <div id="reader" className="scanner-viewfinder"></div>
+                <div className="scanner-viewfinder" style={{ overflow: 'hidden', borderRadius: '1rem' }}>
+                  <Scanner 
+                    onScan={handleScan}
+                    onError={(e) => console.log('Scanner error:', e)}
+                    constraints={{ facingMode: 'environment' }}
+                  />
+                </div>
                 {loading && (
                   <div className="flex-center gap-1 mt-2">
                     <span className="loading-spinner"></span>
