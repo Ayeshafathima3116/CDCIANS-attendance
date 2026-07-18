@@ -1,66 +1,62 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import Link from 'next/link';
 
-export default function Home() {
+export default function HomePage() {
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.js file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <div className="landing-page">
+      <div className="landing-hero">
+        <div className="landing-badge">
+          ⚡ Powered by Consistency
+        </div>
+
+        <h1 className="landing-title">
+          Track Your <span className="gradient-text">CDCIANS</span>
+          <br />
+          Attendance
+        </h1>
+
+        <p className="landing-description">
+          Stay consistent, stay ahead. Mark your daily attendance with a simple QR scan,
+          track your streak, and prove your dedication to the CDCIANS community.
+        </p>
+
+        <div className="landing-actions">
+          <Link href="/login" className="btn btn-primary btn-lg">
+            🔐 Login
+          </Link>
+          <Link href="/register" className="btn btn-secondary btn-lg">
+            📝 Register
+          </Link>
+        </div>
+      </div>
+
+      <div className="landing-features">
+        <div className="feature-card">
+          <div className="feature-icon">📱</div>
+          <h3 className="feature-title">QR Code Scan</h3>
+          <p className="feature-text">
+            Your TPO generates a daily QR code. Simply scan it with your phone to mark
+            your attendance — no proxy, no shortcuts.
           </p>
         </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        <div className="feature-card">
+          <div className="feature-icon">🔥</div>
+          <h3 className="feature-title">Streak Tracker</h3>
+          <p className="feature-text">
+            Build your consistency streak day by day. See your current and best streaks,
+            and never break the chain!
+          </p>
         </div>
-      </main>
+
+        <div className="feature-card">
+          <div className="feature-icon">🏆</div>
+          <h3 className="feature-title">Leaderboard</h3>
+          <p className="feature-text">
+            Compete with your peers. The leaderboard ranks students by attendance
+            percentage and consistency — are you in the top 3?
+          </p>
+        </div>
+      </div>
     </div>
   );
 }

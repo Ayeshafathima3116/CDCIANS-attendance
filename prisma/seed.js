@@ -26,36 +26,29 @@ async function main() {
 
   console.log('✅ Created TPO Admin:', tpo.name);
 
-  // Create sample students for testing
-  const students = [
-    { name: 'Rahul Kumar', rollNumber: '21CS001', branch: 'CSE', year: '3rd' },
-    { name: 'Priya Sharma', rollNumber: '21CS002', branch: 'CSE', year: '3rd' },
-    { name: 'Amit Singh', rollNumber: '21EC003', branch: 'ECE', year: '3rd' },
-    { name: 'Sneha Patel', rollNumber: '21ME004', branch: 'ME', year: '3rd' },
-    { name: 'Vikram Reddy', rollNumber: '21CS005', branch: 'CSE', year: '2nd' },
-  ];
 
-  const studentPassword = await bcrypt.hash('student123', 12);
 
-  for (const student of students) {
-    const created = await prisma.user.upsert({
-      where: { rollNumber: student.rollNumber },
-      update: {},
-      create: {
-        ...student,
-        email: `${student.rollNumber.toLowerCase()}@cdcians.edu`,
-        password: studentPassword,
-        role: 'STUDENT',
-        phone: '9876543210',
-      },
-    });
-    console.log('✅ Created student:', created.name);
-  }
+  // Create permanent Wall QR Code
+  const farFuture = new Date();
+  farFuture.setFullYear(farFuture.getFullYear() + 50);
 
-  console.log('\\n🎉 Seeding complete!');
-  console.log('\\n📋 Login Credentials:');
+  const permanentQR = await prisma.qRCode.upsert({
+    where: { code: 'CDCIANS_PERMANENT_WALL_QR' },
+    update: {},
+    create: {
+      code: 'CDCIANS_PERMANENT_WALL_QR',
+      date: 'STATIC',
+      expiresAt: farFuture,
+      generatedBy: tpo.id,
+      isActive: true,
+    },
+  });
+
+  console.log('✅ Seeded Permanent Wall QR Code Token');
+
+  console.log('\n🎉 Seeding complete!');
+  console.log('\n📋 Login Credentials:');
   console.log('  TPO Admin  → Roll: TPO001, Password: admin123');
-  console.log('  Students   → Roll: 21CS001 (etc.), Password: student123');
 }
 
 main()
