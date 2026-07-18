@@ -117,25 +117,45 @@ export async function POST(request) {
       },
     });
 
-    if (existingRecord) {
-      return NextResponse.json(
-        {
-          error: 'You have already checked in today!',
-          alreadyMarked: true,
-        },
-        { status: 409 }
-      );
-    }
+    let attendance;
+    let message = '';
 
-    // Mark attendance
-    const attendance = await prisma.attendanceRecord.create({
-      data: {
-        userId: session.user.id,
-        date: today,
-        status: 'PRESENT',
-        qrCodeId: qrRecord.id,
-      },
-    });
+    if (existingRecord) {
+      if (existingRecord.checkOutTime) {
+        return NextResponse.json(
+          {
+            error: 'You have already completed your check-in and check-out for today!',
+            alreadyMarked: true,
+          },
+          { status: 409 }
+        );
+      } else {
+        // Perform Check-Out
+        const checkOutTime = new Date();
+        const durationMs = checkOutTime - existingRecord.checkInTime;
+        const durationMinutes = Math.round(durationMs / 60000);
+        
+        attendance = await prisma.attendanceRecord.update({
+          where: { id: existingRecord.id },
+          data: {
+            checkOutTime,
+            durationMinutes,
+          },
+        });
+        message = `Check-out successful! 🎉 Duration: ${durationMinutes} minutes.`;
+      }
+    } else {
+      // Perform Check-In
+      attendance = await prisma.attendanceRecord.create({
+        data: {
+          userId: session.user.id,
+          date: today,
+          status: 'PRESENT',
+          qrCodeId: qrRecord.id,
+        },
+      });
+      message = 'Check-in successful! 🎉 Welcome to today\\'s session!';
+    }
 
     // Calculate current streak
     const allAttendance = await prisma.attendanceRecord.findMany({
@@ -175,10 +195,12 @@ export async function POST(request) {
 
     return NextResponse.json({
       success: true,
-      message: 'Attendance marked successfully! 🎉 Welcome to today\'s training session!',
+      message: message,
       attendance: {
         date: attendance.date,
         checkInTime: attendance.checkInTime,
+        checkOutTime: attendance.checkOutTime,
+        durationMinutes: attendance.durationMinutes,
       },
       streak: currentStreak,
     });

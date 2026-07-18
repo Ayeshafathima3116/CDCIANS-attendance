@@ -225,6 +225,8 @@ export default function StudentDashboard() {
                     <tr>
                       <th>Date</th>
                       <th>Check-in Time</th>
+                      <th>Check-out Time</th>
+                      <th>Duration</th>
                       <th>Status</th>
                     </tr>
                   </thead>
@@ -233,9 +235,11 @@ export default function StudentDashboard() {
                       <tr key={rec.id}>
                         <td>{new Date(rec.date).toLocaleDateString('en-IN', { dateStyle: 'medium' })}</td>
                         <td>{new Date(rec.checkInTime).toLocaleTimeString('en-IN', { timeStyle: 'short' })}</td>
+                        <td>{rec.checkOutTime ? new Date(rec.checkOutTime).toLocaleTimeString('en-IN', { timeStyle: 'short' }) : <span className="text-secondary">-</span>}</td>
+                        <td>{rec.durationMinutes ? `${rec.durationMinutes} mins` : <span className="text-secondary">-</span>}</td>
                         <td>
-                          <span className={`badge ${rec.status === 'PRESENT' ? 'badge-green' : 'badge-red'}`}>
-                            {rec.status}
+                          <span className={`badge ${rec.checkOutTime ? 'badge-green' : 'badge-yellow'}`}>
+                            {rec.checkOutTime ? 'Completed' : 'Checked In'}
                           </span>
                         </td>
                       </tr>

@@ -10,6 +10,7 @@ const adminNavItems = [
   { label: 'Generate QR', href: '/dashboard/admin/qr', icon: '📱' },
   { label: 'Students', href: '/dashboard/admin/students', icon: '👥' },
   { label: 'Reports', href: '/dashboard/admin/reports', icon: '📄' },
+  { label: 'Daily Logs', href: '/dashboard/admin/logs', icon: '⏱️' },
   { label: 'Leaderboard', href: '/leaderboard', icon: '🏆' },
   { label: 'Change Password', href: '/dashboard/change-password', icon: '🔑' },
 ];

@@ -32,6 +32,8 @@ model AttendanceRecord {
   userId      String
   date        String   // YYYY-MM-DD format for easy querying
   checkInTime DateTime @default(now())
+  checkOutTime DateTime?
+  durationMinutes Int?
   qrCodeId    String?
   status      String   @default("PRESENT") // PRESENT or ABSENT
 
